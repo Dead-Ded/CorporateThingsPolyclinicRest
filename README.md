@@ -17,6 +17,14 @@
 
 ## Выбор технологии (задание 1)
 
+| Критерий | JAX-RS (Jakarta RS) | Spring REST |
+|---|---|---|
+| Статус | стандарт Jakarta EE (Jersey, RESTEasy) | часть Spring MVC |
+| Аннотации | @Path, @GET, @Produces | @RestController, @GetMapping |
+| Сервер | нужен контейнер (GlassFish и т.п.) | встроенный Tomcat |
+| JSON/XML | провайдеры подключаются отдельно | Jackson из коробки, XML - одна зависимость |
+| Интеграция с БД | CDI/EJB, мост к Spring | Spring Data JPA уже в приложении |
+
 Выбран Spring REST, а не JAX-RS
 - У меня на работе применяется именно Spring REST
 - ЛР2 **уже** написана на Spring Boot, сервисы и БД переиспользуются;
@@ -41,8 +49,9 @@
 ## Форматы (задание 3)
 
 Один URL отдает JSON и XML:
-- заголовок Accept (браузер получает XML, curl - JSON);
-- параметр ?format=xml или ?format=json;
+- по умолчанию XML (удобно для браузера и XSLT);
+- JSON: параметр ?format=json или заголовок Accept: application/json;
+- параметр ?format=xml / ?format=json имеет приоритет над Accept;
 - POST/PUT принимают Content-Type: application/json или application/xml.
 
 ## XSL (задания 4-5)

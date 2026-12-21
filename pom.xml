@@ -14,7 +14,7 @@
     <groupId>ru.daniel.example</groupId>
     <artifactId>polyclinic</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <name>polyclinic-spring</name>
+    <name>polyclinic-rest</name>
 
     <properties>
         <java.version>17</java.version>
