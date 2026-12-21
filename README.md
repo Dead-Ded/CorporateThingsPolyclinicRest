@@ -60,16 +60,44 @@
 - XslXmlConverter добавляет <?xml-stylesheet ...?> в начало XML-ответов;
 - браузер сам применяет XSL и рисует HTML-страницу.
 
-Внимание: Chrome 158+ и Edge 159+ отключили XSLT (конец 2026).
-Демонстрация в Firefox, либо политика XSLTEnabled для Chrome/Edge.
+Демонстрация в Chrome с расширением, позволяющим включать XSLT.
 
 ## Запуск
 
 БД та же, что в ЛР2 (polyclinic), пересоздавать не нужно.
+Пароль к БД задается в application.properties (spring.datasource.password).
 
     mvn spring-boot:run
 
 http://localhost:8080 - веб-интерфейс, /api/... - REST.
+
+## Проверка
+
+Браузер (Firefox; в Chrome - с расширением XSLT Polyfill):
+- http://localhost:8080/api/patients - HTML-таблица (XML + XSL), навигация по ссылкам;
+- http://localhost:8080/api/patients?format=json - тот же список в JSON.
+
+Сырой XML, видно <?xml-stylesheet ...?> в начале ответа:
+
+    curl.exe http://localhost:8080/api/patients
+
+CRUD из PowerShell. Тело запроса лежит в test.json (в корне проекта),
+чтобы PowerShell не ломал кавычки в JSON:
+
+    curl.exe -X POST "http://localhost:8080/api/patients?format=json" -H "Content-Type: application/json" -d "@test.json"
+    curl.exe -X PUT "http://localhost:8080/api/patients/4?format=json" -H "Content-Type: application/json" -d "@test.json"
+    curl.exe -X DELETE http://localhost:8080/api/patients/4
+
+XML на вход:
+
+    curl.exe -X POST "http://localhost:8080/api/patients?format=xml" -H "Content-Type: application/xml" -d "<patient><fullName>Тестов Тест Тестович</fullName><birthDate>2000-01-01</birthDate><doctor><id>1</id></doctor><room><id>2</id></room></patient>"
+
+Ошибки:
+
+    curl.exe -i http://localhost:8080/api/patients/9999
+
+404 - запись не найдена; 400 - нарушено бизнес-правило (пустое ФИО,
+переполненная палата), текст ошибки в поле message.
 
 ## Соответствие заданиям
 
@@ -81,3 +109,30 @@ http://localhost:8080 - веб-интерфейс, /api/... - REST.
 | 4. XSL в статике | static/xsl |
 | 5. xml-stylesheet в ответе | XslXmlConverter.writeInternal |
 | 6. Всё вместе работает | раздел запуска и проверки |
+
+## Скриншоты
+
+XML + XSL в браузере:
+
+![Список пациентов](docs/img/api/patients/list.png)
+![Пациент](docs/img/api/patients/single.png)
+![Список врачей](docs/img/api/doctors/list.png)
+![Врач](docs/img/api/doctors/single.png)
+![Список палат](docs/img/api/chambers/list.png)
+![Палата](docs/img/api/chambers/single.png)
+
+Сырой XML с xml-stylesheet:
+
+![XML пациентов](docs/img/api/patients/xml.png)
+![XML врачей](docs/img/api/doctors/xml.png)
+![XML палат](docs/img/api/chambers/xml.png)
+
+JSON и XML на вход и выход:
+
+![Ввод JSON и XML](docs/img/api/XML_JSON_INPUT.png)
+![Вывод JSON и XML](docs/img/api/XML_JSON_OUTPUT.png)
+![Подтверждение форматов](docs/img/api/XML_JSON_PROOF.png)
+
+Ошибка 404:
+
+![404](docs/img/api/ErrorMessage404.png)
